@@ -108,6 +108,101 @@ body {
   }
 }
 
+/* shimmer sweep for primary buttons */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  55%,
+  100% {
+    transform: translateX(220%);
+  }
+}
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  animation: shimmer 2.6s ease-in-out infinite;
+}
+
+/* drifting ambient blobs */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(40px, -30px) scale(1.08);
+  }
+  66% {
+    transform: translate(-30px, 25px) scale(0.95);
+  }
+}
+.blob {
+  animation: drift 14s ease-in-out infinite;
+  filter: blur(70px);
+}
+
+/* success pulse when an operation finishes */
+@keyframes donePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(52, 211, 153, 0);
+  }
+}
+.done-pulse {
+  animation: donePulse 0.9s ease-out 1;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+}
+
+/* custom range slider */
+input[type="range"].step-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"].step-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--color-brand-500);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"].step-range::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+input[type="range"].step-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--color-brand-500);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
+  cursor: pointer;
+}
+
+/* keyboard hint chips */
+kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-bottom-width: 2px;
+  background: rgba(19, 28, 51, 0.8);
+  color: #94a3b8;
+}
+
 /* custom scrollbar */
 ::-webkit-scrollbar {
   width: 10px;

@@ -6,8 +6,11 @@ import {
   Controls,
   EmptyHint,
   Field,
+  Icon,
   Narration,
   OpButton,
+  OpGroup,
+  RunButton,
   inputCls,
 } from "../components/ui.jsx";
 import { useStepper, uid, F } from "../lib/stepper.js";
@@ -516,14 +519,14 @@ INIT[1].next = INIT[2].key;
 INIT[2].prev = INIT[1].key;
 
 const OPS = [
-  ["insertFirst", "Insert First", "brand"],
-  ["append", "Append (last)", "brand"],
-  ["insertAtPos", "Insert at Position", "brand"],
-  ["deleteFirst", "Delete First", "rose"],
-  ["deleteLast", "Delete Last", "rose"],
-  ["deleteAtPos", "Delete at Position", "rose"],
-  ["traverseF", "Traverse →", "mint"],
-  ["traverseB", "Traverse ←", "mint"],
+  ["insertFirst", "Insert First", "first", "brand"],
+  ["append", "Append (last)", "end", "brand"],
+  ["insertAtPos", "Insert at Position", "node", "brand"],
+  ["deleteFirst", "Delete First", "trash", "rose"],
+  ["deleteLast", "Delete Last", "trash", "rose"],
+  ["deleteAtPos", "Delete at Position", "trash", "rose"],
+  ["traverseF", "Traverse →", "eye", "mint"],
+  ["traverseB", "Traverse ←", "reverse", "mint"],
 ];
 
 export default function DoublyListPage() {
@@ -618,13 +621,13 @@ export default function DoublyListPage() {
       }
     >
       <div className="glass rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2">
-          {OPS.map(([id, label, tone]) => (
-            <OpButton key={id} active={op === id} tone={tone} onClick={() => setOp(id)}>
+        <OpGroup>
+          {OPS.map(([id, label, icon, tone]) => (
+            <OpButton key={id} groupId="dll-ops" active={op === id} tone={tone} icon={icon} onClick={() => setOp(id)}>
               {label}
             </OpButton>
           ))}
-        </div>
+        </OpGroup>
         <div className="mt-4 flex flex-wrap items-end gap-4">
           {showValue && (
             <Field label="New value">
@@ -636,12 +639,7 @@ export default function DoublyListPage() {
               <input className={inputCls} type="number" value={pos} onChange={(e) => setPos(e.target.value)} />
             </Field>
           )}
-          <button
-            onClick={run}
-            className="rounded-xl bg-gradient-to-r from-flare-400 to-rose-500 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(232,121,249,0.8)] transition hover:brightness-110 active:scale-95"
-          >
-            Run
-          </button>
+          <RunButton onClick={run} label="Run" gradient="from-flare-400 to-rose-500" glow="rgba(232,121,249,0.8)" />
           <span className="ml-auto font-mono text-xs text-slate-500">
             head = {head ? map.get(head)?.value : "null"} · {view.nodes.length} node{view.nodes.length === 1 ? "" : "s"}
           </span>
@@ -704,7 +702,7 @@ export default function DoublyListPage() {
         )}
       </div>
 
-      <Narration message={frame?.message} error={frame?.error} />
+      <Narration message={frame?.message} error={frame?.error} done={stepper.atEnd && !frame?.error} />
       <Controls stepper={stepper} />
     </PageShell>
   );

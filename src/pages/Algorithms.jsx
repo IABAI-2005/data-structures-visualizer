@@ -5,8 +5,11 @@ import {
   ComplexityPill,
   Controls,
   Field,
+  Icon,
   Narration,
   OpButton,
+  OpGroup,
+  RunButton,
   inputCls,
 } from "../components/ui.jsx";
 import { useStepper, F } from "../lib/stepper.js";
@@ -169,9 +172,9 @@ function stepsBinary(sorted, target) {
 /* ----------------------------------- view ----------------------------------- */
 
 const TABS = [
-  ["bubble", "Bubble Sort", "brand"],
-  ["linear", "Linear Search", "mint"],
-  ["binary", "Binary Search", "amber"],
+  ["bubble", "Bubble Sort", "sort", "brand"],
+  ["linear", "Linear Search", "search", "mint"],
+  ["binary", "Binary Search", "chart", "amber"],
 ];
 
 const BARS = [29, 10, 37, 5, 22, 14, 33, 8];
@@ -189,13 +192,13 @@ export default function AlgorithmsPage() {
           (O(n)), binary halves the range every step (O(log n)) — but only works on sorted data.
         </p>
       </motion.div>
-      <div className="flex flex-wrap gap-2">
-        {TABS.map(([id, label, tone]) => (
-          <OpButton key={id} active={tab === id} tone={tone} onClick={() => setTab(id)}>
+      <OpGroup className="w-fit">
+        {TABS.map(([id, label, icon, tone]) => (
+          <OpButton key={id} groupId="algo-tabs" active={tab === id} tone={tone} icon={icon} onClick={() => setTab(id)}>
             {label}
           </OpButton>
         ))}
-      </div>
+      </OpGroup>
       {tab === "bubble" && <BubbleTab />}
       {tab === "linear" && <LinearTab />}
       {tab === "binary" && <BinaryTab />}
@@ -237,17 +240,12 @@ function BubbleTab() {
     >
       <div className="glass rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-end gap-4">
-          <button
-            onClick={run}
-            className="rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(99,102,241,0.8)] transition hover:brightness-110 active:scale-95"
-          >
-            Sort
-          </button>
+          <RunButton onClick={run} label="Sort" />
           <button
             onClick={shuffle}
-            className="rounded-xl border border-slate-600/50 bg-ink-800/60 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-brand-400/60 active:scale-95"
+            className="flex items-center gap-2 rounded-xl border border-slate-600/50 bg-ink-800/60 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-brand-400/60 active:scale-95"
           >
-            Shuffle
+            <Icon name="swap" size={13} /> Shuffle
           </button>
           <span className="ml-auto font-mono text-xs text-slate-500">{arr.length} elements</span>
         </div>
@@ -294,7 +292,7 @@ function BubbleTab() {
         </div>
       </div>
 
-      <Narration message={frame?.message} />
+      <Narration message={frame?.message} done={stepper.atEnd} />
       <Controls stepper={stepper} />
     </PageShell>
   );
@@ -327,12 +325,7 @@ function LinearTab() {
           <Field label="Target">
             <input className={inputCls} type="number" value={target} onChange={(e) => setTarget(e.target.value)} />
           </Field>
-          <button
-            onClick={run}
-            className="rounded-xl bg-gradient-to-r from-mint-300 to-emerald-500 px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-[0_8px_24px_-8px_rgba(52,211,153,0.7)] transition hover:brightness-110 active:scale-95"
-          >
-            Search
-          </button>
+          <RunButton onClick={run} label="Search" gradient="from-mint-300 to-emerald-500" glow="rgba(52,211,153,0.7)" dark />
         </div>
       </div>
 
@@ -370,7 +363,7 @@ function LinearTab() {
         </div>
       </div>
 
-      <Narration message={frame?.message} error={frame?.failed} />
+      <Narration message={frame?.message} error={frame?.failed} done={stepper.atEnd && !frame?.failed} />
       <Controls stepper={stepper} />
     </PageShell>
   );
@@ -405,12 +398,7 @@ function BinaryTab() {
           <Field label="Target">
             <input className={inputCls} type="number" value={target} onChange={(e) => setTarget(e.target.value)} />
           </Field>
-          <button
-            onClick={run}
-            className="rounded-xl bg-gradient-to-r from-amber-300 to-orange-500 px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-[0_8px_24px_-8px_rgba(251,191,36,0.7)] transition hover:brightness-110 active:scale-95"
-          >
-            Search
-          </button>
+          <RunButton onClick={run} label="Search" gradient="from-amber-300 to-orange-500" glow="rgba(251,191,36,0.7)" dark />
           <span className="ml-auto font-mono text-xs text-slate-500">sorted · {view.length} elements</span>
         </div>
       </div>
@@ -465,7 +453,7 @@ function BinaryTab() {
         </div>
       </div>
 
-      <Narration message={frame?.message} error={frame?.failed} />
+      <Narration message={frame?.message} error={frame?.failed} done={stepper.atEnd && !frame?.failed} />
       <Controls stepper={stepper} />
     </PageShell>
   );

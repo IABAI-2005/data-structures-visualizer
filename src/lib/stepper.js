@@ -51,6 +51,26 @@ export function useStepper() {
     return () => clearTimeout(timerRef.current);
   }, [playing, index, frames.length, speed]);
 
+  // keyboard shortcuts: Space = play/pause, ←/→ = step (ignored while typing in inputs)
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        setPlaying((p) => !p);
+      } else if (e.code === "ArrowRight") {
+        setPlaying(false);
+        setIndex((i) => Math.min(i + 1, frames.length - 1));
+      } else if (e.code === "ArrowLeft") {
+        setPlaying(false);
+        setIndex((i) => Math.max(i - 1, 0));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [frames.length]);
+
   const current = frames[index] ?? null;
   const idle = frames.length === 0;
 

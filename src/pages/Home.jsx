@@ -132,6 +132,13 @@ const BIG_O = [
 export default function Home({ go }) {
   return (
     <div className="flex flex-col gap-14">
+      {/* ambient drifting blobs */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] overflow-hidden">
+        <div className="blob absolute -top-20 left-[8%] h-72 w-72 rounded-full bg-brand-500/20" />
+        <div className="blob absolute top-24 right-[12%] h-64 w-64 rounded-full bg-flare-400/15" style={{ animationDelay: "-5s" }} />
+        <div className="blob absolute top-64 left-[45%] h-56 w-56 rounded-full bg-mint-300/10" style={{ animationDelay: "-9s" }} />
+      </div>
+
       {/* hero */}
       <section className="relative overflow-hidden pt-6 text-center sm:pt-12">
         <motion.div
@@ -198,18 +205,32 @@ export default function Home({ go }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.5, ease, delay: i * 0.06 }}
-            whileHover={{ y: -6 }}
+            whileHover={{
+              y: -8,
+              rotateX: 5,
+              rotateY: -5,
+              scale: 1.02,
+              transition: { type: "spring", stiffness: 300, damping: 20 },
+            }}
+            style={{ transformPerspective: 900 }}
             onClick={() => go(c.id)}
             className="glass group relative overflow-hidden rounded-2xl p-6 text-left"
           >
             <div
-              className={`absolute -top-16 -right-16 h-40 w-40 rounded-full bg-gradient-to-br ${c.accent} opacity-[0.13] blur-2xl transition-opacity duration-300 group-hover:opacity-30`}
+              className={`absolute -top-16 -right-16 h-40 w-40 rounded-full bg-gradient-to-br ${c.accent} opacity-[0.13] blur-2xl transition-opacity duration-300 group-hover:opacity-40 group-hover:scale-125`}
             />
-            <div className="mb-4 flex h-12 items-center">{c.icon}</div>
-            <h3 className="text-lg font-bold text-white">{c.title}</h3>
+            <motion.div
+              className="mb-4 flex h-12 items-center"
+              whileHover={{ scale: 1.1 }}
+              transition={{ type: "spring", stiffness: 350, damping: 15 }}
+            >
+              {c.icon}
+            </motion.div>
+            <h3 className="text-lg font-bold text-white transition-colors group-hover:text-brand-200">{c.title}</h3>
             <p className="mt-1.5 text-[13px] leading-relaxed text-slate-400">{c.desc}</p>
-            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-300 opacity-0 transition-all duration-300 group-hover:gap-2 group-hover:opacity-100">
-              Open visualizer →
+            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-300 opacity-0 transition-all duration-300 group-hover:gap-2.5 group-hover:opacity-100">
+              Open visualizer
+              <motion.span animate={{ x: [0, 4, 0] }} transition={{ duration: 1, repeat: Infinity }}>→</motion.span>
             </span>
           </motion.button>
         ))}

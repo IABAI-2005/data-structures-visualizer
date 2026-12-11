@@ -6,8 +6,11 @@ import {
   Controls,
   EmptyHint,
   Field,
+  Icon,
   Narration,
   OpButton,
+  OpGroup,
+  RunButton,
   inputCls,
 } from "../components/ui.jsx";
 import { useStepper, uid, F } from "../lib/stepper.js";
@@ -381,12 +384,12 @@ INIT[0].next = INIT[1].key;
 INIT[1].next = INIT[2].key;
 
 const OPS = [
-  ["insertFirst", "Insert First", "brand"],
-  ["insertEnd", "Insert End", "brand"],
-  ["insertAfter", "Insert After", "brand"],
-  ["delete", "Delete", "rose"],
-  ["search", "Search", "mint"],
-  ["traverse", "Traverse", "mint"],
+  ["insertFirst", "Insert First", "first", "brand"],
+  ["insertEnd", "Insert End", "end", "brand"],
+  ["insertAfter", "Insert After", "node", "brand"],
+  ["delete", "Delete", "trash", "rose"],
+  ["search", "Search", "search", "mint"],
+  ["traverse", "Traverse", "eye", "mint"],
 ];
 
 export default function SinglyListPage() {
@@ -501,13 +504,13 @@ export default function SinglyListPage() {
       }
     >
       <div className="glass rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2">
-          {OPS.map(([id, label, tone]) => (
-            <OpButton key={id} active={op === id} tone={tone} onClick={() => setOp(id)}>
+        <OpGroup>
+          {OPS.map(([id, label, icon, tone]) => (
+            <OpButton key={id} groupId="sll-ops" active={op === id} tone={tone} icon={icon} onClick={() => setOp(id)}>
               {label}
             </OpButton>
           ))}
-        </div>
+        </OpGroup>
         <div className="mt-4 flex flex-wrap items-end gap-4">
           {showValue && (
             <Field label="New value">
@@ -519,12 +522,7 @@ export default function SinglyListPage() {
               <input className={inputCls} type="number" value={target} onChange={(e) => setTarget(e.target.value)} />
             </Field>
           )}
-          <button
-            onClick={run}
-            className="rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(99,102,241,0.8)] transition hover:brightness-110 active:scale-95"
-          >
-            Run
-          </button>
+          <RunButton onClick={run} label="Run" />
           <span className="ml-auto font-mono text-xs text-slate-500">
             head = {head ? map.get(head)?.value : "null"} · {view.nodes.length} node{view.nodes.length === 1 ? "" : "s"}
           </span>
@@ -584,7 +582,7 @@ export default function SinglyListPage() {
         )}
       </div>
 
-      <Narration message={frame?.message} error={frame?.error} />
+      <Narration message={frame?.message} error={frame?.error} done={stepper.atEnd && !frame?.error} />
       <Controls stepper={stepper} />
     </PageShell>
   );

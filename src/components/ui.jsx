@@ -21,6 +21,107 @@ export function Panel({ title, subtitle, children, className = "", right = null 
   );
 }
 
+/* ------------------------------ operation tabs ----------------------------- */
+
+const ICON_PATHS = {
+  plus: "M12 5v14M5 12h14",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5",
+  eye: "M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6zM12 12h.01",
+  chart: "M5 20v-7M10 20V4M15 20v-9M20 20V8",
+  sort: "M4 6h16M4 12h10M4 18h6",
+  merge: "M4 5h6a6 6 0 0 1 6 6v8M12 16l4 3 4-3M16 5v3",
+  first: "M11 6 5 12l6 6M19 6l-6 6 6 6",
+  end: "M5 6l6 6-6 6M13 6l6 6-6 6",
+  node: "M4 12h6m4 0h6M10 9h4v6h-4z",
+  down: "M12 4v14M6 13l6 6 6-6",
+  up: "M12 20V6M6 11l6-6 6 6",
+  list: "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01",
+  swap: "M7 8h11l-3-3M17 16H6l3 3",
+  reverse: "M4 12a8 8 0 1 1 3 6.2M4 12V7m0 5h5",
+  arrowIn: "M3 12h12M11 7l5 5-5 5M20 5v14",
+  arrowOut: "M21 12H9M13 7l-5 5 5 5M4 5v14",
+  home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
+};
+
+export function Icon({ name, size = 14, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      {ICON_PATHS[name]?.split("M").filter(Boolean).map((d, i) => (
+        <path key={i} d={"M" + d} />
+      ))}
+    </svg>
+  );
+}
+
+/** container for operation tabs — soft segmented control */
+export function OpGroup({ children, className = "" }) {
+  return (
+    <div className={`flex flex-wrap items-center gap-1 rounded-2xl border border-slate-600/30 bg-ink-950/60 p-1.5 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+export function OpButton({ active, onClick, children, icon, groupId = "op" }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`relative rounded-xl px-3.5 py-2 text-[13px] font-medium transition-colors duration-200 active:scale-[0.97] ${
+        active ? "text-white" : "text-slate-400 hover:text-slate-100 hover:bg-white/5"
+      }`}
+    >
+      {active && (
+        <motion.span
+          layoutId={`op-pill-${groupId}`}
+          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+          className="absolute inset-0 rounded-xl border border-brand-400/50 bg-gradient-to-br from-brand-500/35 via-brand-500/20 to-flare-400/15 shadow-[0_0_22px_rgba(99,102,241,0.4)]"
+        />
+      )}
+      <span className="relative flex items-center gap-2">
+        {icon && (
+          <motion.span animate={active ? { scale: [1, 1.25, 1] } : {}} transition={{ duration: 0.3 }} className={active ? "text-brand-200" : "text-slate-500"}>
+            <Icon name={icon} />
+          </motion.span>
+        )}
+        {children}
+      </span>
+    </button>
+  );
+}
+
+/* --------------------------------- run button ------------------------------ */
+
+export function RunButton({ onClick, label = "Run", gradient = "from-brand-500 to-brand-600", glow = "rgba(99,102,241,0.8)", dark = false }) {
+  return (
+    <motion.button
+      onClick={onClick}
+      whileHover={{ scale: 1.04 }}
+      whileTap={{ scale: 0.96 }}
+      className={`btn-shimmer relative overflow-hidden rounded-xl bg-gradient-to-r ${gradient} px-6 py-2.5 text-sm font-bold ${
+        dark ? "text-ink-950" : "text-white"
+      }`}
+      style={{ boxShadow: `0 8px 28px -8px ${glow}` }}
+    >
+      <span className="relative flex items-center gap-2">
+        <Icon name="down" size={13} className="rotate-[-90deg]" />
+        {label}
+      </span>
+    </motion.button>
+  );
+}
+
 /* ------------------------------- complexity pill --------------------------- */
 
 const complexityColors = {
@@ -43,29 +144,6 @@ export function ComplexityPill({ label }) {
   );
 }
 
-/* ------------------------------ operation button --------------------------- */
-
-export function OpButton({ active, onClick, children, tone = "brand" }) {
-  const tones = {
-    brand: "hover:border-brand-400/70 hover:text-brand-300",
-    mint: "hover:border-mint-300/70 hover:text-mint-300",
-    rose: "hover:border-rose-400/70 hover:text-rose-300",
-    amber: "hover:border-amber-300/70 hover:text-amber-200",
-  };
-  return (
-    <button
-      onClick={onClick}
-      className={`rounded-xl border px-3.5 py-2 text-sm font-medium transition-all duration-200 active:scale-95 ${
-        active
-          ? "border-brand-400 bg-brand-500/20 text-brand-300 shadow-[0_0_18px_rgba(99,102,241,0.35)]"
-          : `border-slate-600/50 bg-ink-800/60 text-slate-300 ${tones[tone]}`
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
 /* --------------------------------- inputs ---------------------------------- */
 
 export function Field({ label, children }) {
@@ -82,16 +160,22 @@ export const inputCls =
 
 /* ------------------------------ narration box ------------------------------ */
 
-export function Narration({ message, error }) {
+export function Narration({ message, error, done }) {
   return (
-    <div className="min-h-[52px] overflow-hidden rounded-xl border border-slate-600/30 bg-ink-900/70 px-4 py-3">
+    <div
+      className={`min-h-[52px] overflow-hidden rounded-xl border bg-ink-900/70 px-4 py-3 transition-colors duration-300 ${
+        done ? "done-pulse" : "border-slate-600/30"
+      }`}
+    >
       <motion.p
         key={message ?? "idle"}
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.16 }}
-        className={`text-sm leading-relaxed ${error ? "text-rose-300" : "text-slate-200"}`}
+        className={`flex items-start gap-2 text-sm leading-relaxed ${error ? "text-rose-300" : done ? "text-mint-300" : "text-slate-200"}`}
       >
+        {done && <Icon name="down" size={15} className="mt-0.5 shrink-0 rotate-[-45deg]" />}
+        {error && <span className="mt-0.5 shrink-0">⚠</span>}
         {message || "Pick an operation above, then press Play to watch the algorithm run step by step."}
       </motion.p>
     </div>
@@ -132,71 +216,90 @@ export function Controls({ stepper, disabled }) {
   const { playing, toggle, next, prev, reset, speed, setSpeed, index, frames, idle, atEnd } = stepper;
   const btn =
     "flex h-9 w-9 items-center justify-center rounded-lg border border-slate-600/50 bg-ink-800/70 text-slate-300 transition hover:border-brand-400/70 hover:text-brand-300 active:scale-90 disabled:opacity-40 disabled:hover:border-slate-600/50 disabled:hover:text-slate-300";
+  const pct = frames.length ? ((index + 1) / frames.length) * 100 : 0;
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="flex items-center gap-2">
-        <button className={btn} onClick={reset} disabled={disabled || idle} title="Reset">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <path d="M3 12a9 9 0 1 0 3-6.7" />
-            <path d="M3 4v5h5" />
-          </svg>
-        </button>
-        <button className={btn} onClick={prev} disabled={disabled || idle || index === 0} title="Previous step">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15 5v14L6 12l9-7z" />
-          </svg>
-        </button>
-        <button
-          onClick={toggle}
-          disabled={disabled || idle}
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_6px_20px_-4px_rgba(99,102,241,0.6)] transition hover:brightness-110 active:scale-90 disabled:opacity-40"
-          title={playing ? "Pause" : "Play"}
-        >
-          {playing ? (
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2">
+          <button className={btn} onClick={reset} disabled={disabled || idle} title="Reset">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 4v5h5" />
             </svg>
-          ) : (
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7 4.5v15l13-7.5-13-7.5z" />
-            </svg>
-          )}
-        </button>
-        <button className={btn} onClick={next} disabled={disabled || idle || atEnd} title="Next step">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M9 5v14l9-7-9-7z" />
-          </svg>
-        </button>
-      </div>
-
-      <div className="flex min-w-[180px] flex-1 items-center gap-3">
-        <input
-          type="range"
-          min={0}
-          max={Math.max(frames.length - 1, 0)}
-          value={index}
-          onChange={(e) => stepper.seek(+e.target.value)}
-          disabled={disabled || idle}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-brand-400 disabled:opacity-40"
-        />
-        <span className="shrink-0 font-mono text-xs text-slate-400">
-          {frames.length ? index + 1 : 0}/{frames.length}
-        </span>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <span className="font-mono text-xs text-slate-500">speed</span>
-        {[0.5, 1, 2].map((s) => (
-          <button
-            key={s}
-            onClick={() => setSpeed(s)}
-            className={`rounded-md px-2 py-1 font-mono text-xs transition ${
-              speed === s ? "bg-brand-500/25 text-brand-300" : "text-slate-500 hover:text-slate-300"
-            }`}
-          >
-            {s}x
           </button>
-        ))}
+          <motion.button whileTap={{ scale: 0.85 }} className={btn} onClick={prev} disabled={disabled || idle || index === 0} title="Previous step  (←)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15 5v14L6 12l9-7z" />
+            </svg>
+          </motion.button>
+          <motion.button
+            onClick={toggle}
+            disabled={disabled || idle}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.9 }}
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_6px_20px_-4px_rgba(99,102,241,0.6)] transition disabled:opacity-40"
+            title={playing ? "Pause  (Space)" : "Play  (Space)"}
+          >
+            {playing ? (
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+              </svg>
+            ) : (
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7 4.5v15l13-7.5-13-7.5z" />
+              </svg>
+            )}
+          </motion.button>
+          <motion.button whileTap={{ scale: 0.85 }} className={btn} onClick={next} disabled={disabled || idle || atEnd} title="Next step  (→)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M9 5v14l9-7-9-7z" />
+            </svg>
+          </motion.button>
+        </div>
+
+        {/* gradient progress bar */}
+        <div className="relative flex min-w-[180px] flex-1 items-center">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-700/70">
+            <motion.div
+              className="h-full rounded-full bg-gradient-to-r from-brand-500 via-brand-400 to-flare-400"
+              animate={{ width: `${pct}%` }}
+              transition={{ type: "spring", stiffness: 260, damping: 30 }}
+            />
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={Math.max(frames.length - 1, 0)}
+            value={index}
+            onChange={(e) => stepper.seek(+e.target.value)}
+            disabled={disabled || idle}
+            className="step-range absolute inset-x-0 -top-0.5 w-full cursor-pointer opacity-0 disabled:cursor-default"
+            style={{ height: "12px" }}
+            aria-label="Seek step"
+          />
+          <span className="pointer-events-none absolute -top-6 right-0 font-mono text-[10px] text-slate-400">
+            {frames.length ? `step ${index + 1} / ${frames.length}` : "no run yet"}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          {[0.5, 1, 2].map((s) => (
+            <button
+              key={s}
+              onClick={() => setSpeed(s)}
+              className={`rounded-lg px-2.5 py-1.5 font-mono text-xs transition-all ${
+                speed === s ? "bg-brand-500/25 text-brand-300 shadow-[inset_0_0_0_1px_rgba(129,140,248,0.4)]" : "text-slate-500 hover:bg-white/5 hover:text-slate-300"
+              }`}
+            >
+              {s}x
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 text-[10px] text-slate-600">
+        <kbd>Space</kbd> play / pause
+        <kbd>←</kbd>
+        <kbd>→</kbd> step
       </div>
     </div>
   );

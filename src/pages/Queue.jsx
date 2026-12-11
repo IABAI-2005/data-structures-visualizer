@@ -6,8 +6,11 @@ import {
   Controls,
   EmptyHint,
   Field,
+  Icon,
   Narration,
   OpButton,
+  OpGroup,
+  RunButton,
   inputCls,
 } from "../components/ui.jsx";
 import { useStepper, uid, F } from "../lib/stepper.js";
@@ -202,10 +205,10 @@ function QueueCell({ cell, index, role, tags }) {
 }
 
 const OPS = [
-  ["enqueue", "Enqueue", "brand"],
-  ["dequeue", "Dequeue", "rose"],
-  ["display", "Display", "mint"],
-  ["merge", "Merge Queues", "amber"],
+  ["enqueue", "Enqueue", "arrowIn", "brand"],
+  ["dequeue", "Dequeue", "arrowOut", "rose"],
+  ["display", "Display", "eye", "mint"],
+  ["merge", "Merge Queues", "merge", "amber"],
 ];
 
 function initSlots() {
@@ -292,25 +295,20 @@ export default function QueuePage() {
       }
     >
       <div className="glass rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2">
-          {OPS.map(([id, label, tone]) => (
-            <OpButton key={id} active={op === id} tone={tone} onClick={() => setOp(id)}>
+        <OpGroup>
+          {OPS.map(([id, label, icon, tone]) => (
+            <OpButton key={id} groupId="queue-ops" active={op === id} tone={tone} icon={icon} onClick={() => setOp(id)}>
               {label}
             </OpButton>
           ))}
-        </div>
+        </OpGroup>
         <div className="mt-4 flex flex-wrap items-end gap-4">
           {op === "enqueue" && (
             <Field label="Value">
               <input className={inputCls} type="number" value={value} onChange={(e) => setValue(e.target.value)} />
             </Field>
           )}
-          <button
-            onClick={run}
-            className="rounded-xl bg-gradient-to-r from-amber-300 to-orange-500 px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-[0_8px_24px_-8px_rgba(251,191,36,0.7)] transition hover:brightness-110 active:scale-95"
-          >
-            Run “{OPS.find((o) => o[0] === op)[1]}”
-          </button>
+          <RunButton onClick={run} label={`Run “${OPS.find((o) => o[0] === op)[1]}”`} gradient="from-amber-300 to-orange-500" glow="rgba(251,191,36,0.7)" dark />
           <span className="ml-auto font-mono text-xs text-slate-500">
             front = {view.front} · rear = {view.rear} · size = {isEmpty ? 0 : view.rear - view.front + 1}
           </span>
@@ -374,7 +372,7 @@ export default function QueuePage() {
         )}
       </div>
 
-      <Narration message={frame?.message} error={frame?.error} />
+      <Narration message={frame?.message} error={frame?.error} done={stepper.atEnd && !frame?.error} />
       <Controls stepper={stepper} />
     </PageShell>
   );

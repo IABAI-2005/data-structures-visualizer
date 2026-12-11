@@ -5,8 +5,11 @@ import {
   ComplexityPill,
   Controls,
   Field,
+  Icon,
   Narration,
   OpButton,
+  OpGroup,
+  RunButton,
   inputCls,
 } from "../components/ui.jsx";
 import { useStepper, uid, F } from "../lib/stepper.js";
@@ -187,11 +190,11 @@ function StackSlot({ cell, index, isTop, role, walk }) {
 }
 
 const OPS = [
-  ["push", "Push", "brand"],
-  ["pop", "Pop", "rose"],
-  ["peek", "Peek", "amber"],
-  ["display", "Display", "mint"],
-  ["reverse", "Reverse String", "mint"],
+  ["push", "Push", "down", "brand"],
+  ["pop", "Pop", "up", "rose"],
+  ["peek", "Peek", "eye", "amber"],
+  ["display", "Display", "list", "mint"],
+  ["reverse", "Reverse String", "reverse", "mint"],
 ];
 
 const INIT_CHARS = ["A", "U", "O"];
@@ -277,13 +280,13 @@ export default function StackPage() {
       }
     >
       <div className="glass rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2">
-          {OPS.map(([id, label, tone]) => (
-            <OpButton key={id} active={op === id} tone={tone} onClick={() => setOp(id)}>
+        <OpGroup>
+          {OPS.map(([id, label, icon, tone]) => (
+            <OpButton key={id} groupId="stack-ops" active={op === id} tone={tone} icon={icon} onClick={() => setOp(id)}>
               {label}
             </OpButton>
           ))}
-        </div>
+        </OpGroup>
         <div className="mt-4 flex flex-wrap items-end gap-4">
           {(op === "push" || op === "pop") && op === "push" && (
             <Field label="Value">
@@ -295,12 +298,7 @@ export default function StackPage() {
               <input className={`${inputCls} w-36`} value={word} onChange={(e) => setWord(e.target.value)} maxLength={CAPACITY} />
             </Field>
           )}
-          <button
-            onClick={run}
-            className="rounded-xl bg-gradient-to-r from-mint-300 to-emerald-500 px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-[0_8px_24px_-8px_rgba(52,211,153,0.7)] transition hover:brightness-110 active:scale-95"
-          >
-            Run “{OPS.find((o) => o[0] === op)[1]}”
-          </button>
+          <RunButton onClick={run} label={`Run “${OPS.find((o) => o[0] === op)[1]}”`} gradient="from-mint-300 to-emerald-500" glow="rgba(52,211,153,0.7)" dark />
           <span className="ml-auto font-mono text-xs text-slate-500">
             top = {view.top} · size = {view.top + 1} · capacity = {CAPACITY}
           </span>
@@ -372,7 +370,7 @@ export default function StackPage() {
         )}
       </div>
 
-      <Narration message={frame?.message} error={frame?.error} />
+      <Narration message={frame?.message} error={frame?.error} done={stepper.atEnd && !frame?.error} />
       <Controls stepper={stepper} />
     </PageShell>
   );

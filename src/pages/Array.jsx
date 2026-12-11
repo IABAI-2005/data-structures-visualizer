@@ -1,12 +1,15 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import PageShell, { NoteCard } from "../components/PageShell.jsx";
 import {
   ComplexityPill,
   Controls,
   Field,
+  Icon,
   Narration,
   OpButton,
+  OpGroup,
+  RunButton,
   inputCls,
   ease,
 } from "../components/ui.jsx";
@@ -16,7 +19,7 @@ const CAPACITY = 9;
 const BASE_ADDR = 0x1a40;
 
 const CODE = [
-  "// insert at position p  —  shift right first",
+  "// insert at position p  â€”  shift right first",
   "for (i = size - 1; i >= p; i--)",
   "    arr[i+1] = arr[i]        // shift right",
   "arr[p] = value;              // place new element",
@@ -44,11 +47,11 @@ const mk = (n) => ({ key: uid(), value: n });
 function stepsInsert(values, size, p, value) {
   const frames = [];
   if (p < 0 || p > size) {
-    return [snap(values, size, `Position ${p} is out of bounds — valid positions are 0..${size}.`, { error: true })];
+    return [snap(values, size, `Position ${p} is out of bounds â€” valid positions are 0..${size}.`, { error: true })];
   }
   if (size >= CAPACITY) {
     return [
-      snap(values, size, `The array is full (capacity = ${CAPACITY}). An array is static — memory is reserved up front, so no more elements fit.`, {
+      snap(values, size, `The array is full (capacity = ${CAPACITY}). An array is static â€” memory is reserved up front, so no more elements fit.`, {
         error: true,
       }),
     ];
@@ -61,7 +64,7 @@ function stepsInsert(values, size, p, value) {
     work[i + 1] = moving;
     work[i] = null;
     frames.push(
-      snap(work, size, `Shift arr[${i}] → arr[${i + 1}] to open a free slot at index ${p}.`, {
+      snap(work, size, `Shift arr[${i}] â†’ arr[${i + 1}] to open a free slot at index ${p}.`, {
         highlights: { [moving.key]: "active" },
         pointers: { shiftTo: i + 1 },
         aux: { shiftedTo: i + 1 },
@@ -80,7 +83,7 @@ function stepsInsert(values, size, p, value) {
     })
   );
   frames.push(
-    snap(work, size + 1, `size becomes ${size + 1}. Insertion costs O(n) — every element after p had to move.`, {
+    snap(work, size + 1, `size becomes ${size + 1}. Insertion costs O(n) â€” every element after p had to move.`, {
       highlights: { [fresh.key]: "target" },
       codeLine: 4,
     })
@@ -91,7 +94,7 @@ function stepsInsert(values, size, p, value) {
 function stepsDelete(values, size, p) {
   const frames = [];
   if (p < 0 || p >= size) {
-    return [snap(values, size, `Position ${p} is out of bounds — valid positions are 0..${size - 1}.`, { error: true })];
+    return [snap(values, size, `Position ${p} is out of bounds â€” valid positions are 0..${size - 1}.`, { error: true })];
   }
   const target = values[p];
   frames.push(
@@ -114,7 +117,7 @@ function stepsDelete(values, size, p) {
     work[i] = moving;
     work[i + 1] = null;
     frames.push(
-      snap(work, size, `Shift arr[${i + 1}] → arr[${i}].`, {
+      snap(work, size, `Shift arr[${i + 1}] â†’ arr[${i}].`, {
         highlights: { [moving.key]: "active" },
         pointers: { shiftTo: i },
         aux: { shiftedTo: i },
@@ -128,7 +131,7 @@ function stepsDelete(values, size, p) {
 
 function stepsSearch(values, size, value) {
   const frames = [];
-  frames.push(snap(values, size, `Linear search — scan from index 0 looking for ${value}.`, { codeLine: 0 }));
+  frames.push(snap(values, size, `Linear search â€” scan from index 0 looking for ${value}.`, { codeLine: 0 }));
   for (let i = 0; i < size; i++) {
     const c = values[i];
     const hit = c.value === value;
@@ -137,8 +140,8 @@ function stepsSearch(values, size, value) {
         values,
         size,
         hit
-          ? `arr[${i}] = ${c.value} — found it! Succeeded after ${i + 1} comparison${i ? "s" : ""}.`
-          : `arr[${i}] = ${c.value} ≠ ${value} — keep scanning.`,
+          ? `arr[${i}] = ${c.value} â€” found it! Succeeded after ${i + 1} comparison${i ? "s" : ""}.`
+          : `arr[${i}] = ${c.value} â‰  ${value} â€” keep scanning.`,
         {
           highlights: { [c.key]: hit ? "target" : "active" },
           pointers: { probe: i },
@@ -151,13 +154,13 @@ function stepsSearch(values, size, value) {
   }
   return [
     ...frames,
-    snap(values, size, `Reached the end without finding ${value} — search failed. Worst case O(n).`, { error: true }),
+    snap(values, size, `Reached the end without finding ${value} â€” search failed. Worst case O(n).`, { error: true }),
   ];
 }
 
 function stepsTraverse(values, size) {
   const frames = [];
-  frames.push(snap(values, size, `Traversal — visit every element from index 0 to ${size - 1}.`, { aux: { runningSum: 0 } }));
+  frames.push(snap(values, size, `Traversal â€” visit every element from index 0 to ${size - 1}.`, { aux: { runningSum: 0 } }));
   let sum = 0;
   for (let i = 0; i < size; i++) {
     sum += values[i].value;
@@ -169,7 +172,7 @@ function stepsTraverse(values, size) {
       })
     );
   }
-  frames.push(snap(values, size, `Traversal complete — visited all ${size} elements, total = ${sum}. O(n).`));
+  frames.push(snap(values, size, `Traversal complete â€” visited all ${size} elements, total = ${sum}. O(n).`));
   return frames;
 }
 
@@ -179,7 +182,7 @@ function stepsStats(values, size, mode) {
   let best = values[0].value;
   let bestIdx = 0;
   frames.push(
-    snap(values, size, `${label} — assume the first element (${best}) holds the answer, then scan the rest.`, {
+    snap(values, size, `${label} â€” assume the first element (${best}) holds the answer, then scan the rest.`, {
       highlights: { [values[0].key]: "active" },
       aux: { best, bestIdx: 0 },
     })
@@ -197,8 +200,8 @@ function stepsStats(values, size, mode) {
         size,
         better
           ? mode === "sum"
-            ? `Add arr[${i}] = ${v} → running sum = ${best}.`
-            : `arr[${i}] = ${v} is ${mode === "max" ? "greater" : "smaller"} than the current best → new ${label.toLowerCase()} = ${v}.`
+            ? `Add arr[${i}] = ${v} â†’ running sum = ${best}.`
+            : `arr[${i}] = ${v} is ${mode === "max" ? "greater" : "smaller"} than the current best â†’ new ${label.toLowerCase()} = ${v}.`
           : `arr[${i}] = ${v} does not beat the current ${label.toLowerCase()} (${best}).`,
         {
           highlights: better ? { [values[i].key]: "target" } : { [values[i].key]: "active" },
@@ -224,7 +227,7 @@ function stepsBubble(values, size) {
   const work = values.map((v) => ({ ...v }));
   const sorted = new Set();
   frames.push(
-    snap(work, size, "Bubble sort — compare neighbours, swap when out of order; the big values bubble to the end. O(n\u00B2).", {
+    snap(work, size, "Bubble sort â€” compare neighbours, swap when out of order; the big values bubble to the end. O(n\u00B2).", {
       aux: { sorted: [] },
     })
   );
@@ -244,7 +247,7 @@ function stepsBubble(values, size) {
         [work[i], work[i + 1]] = [work[i + 1], work[i]];
         swapped = true;
         frames.push(
-          snap(work, size, `${a} > ${b} → swap them.`, {
+          snap(work, size, `${a} > ${b} â†’ swap them.`, {
             highlights: { [work[i].key]: "target", [work[i + 1].key]: "target" },
             pointers: { swap: i },
             aux: { sorted: [...sorted], swapped: i },
@@ -254,13 +257,13 @@ function stepsBubble(values, size) {
     }
     sorted.add(size - 1 - pass);
     frames.push(
-      snap(work, size, `End of pass ${pass + 1} — the largest remaining value bubbled into its final place.`, {
+      snap(work, size, `End of pass ${pass + 1} â€” the largest remaining value bubbled into its final place.`, {
         aux: { sorted: [...sorted] },
       })
     );
     if (!swapped) {
       frames.push(
-        snap(work, size, "No swaps in this pass — already sorted, exit early.", {
+        snap(work, size, "No swaps in this pass â€” already sorted, exit early.", {
           aux: { sorted: [...Array(size).keys()] },
         })
       );
@@ -275,7 +278,7 @@ function stepsMerge(values, size) {
   const second = [7, 1, 9].map(mk);
   const frames = [];
   frames.push(
-    snap(values, size, `Merging joins two arrays into one — we merge with a second array [7, 1, 9].`, {
+    snap(values, size, `Merging joins two arrays into one â€” we merge with a second array [7, 1, 9].`, {
       aux: { merging: true, second },
     })
   );
@@ -292,7 +295,7 @@ function stepsMerge(values, size) {
       })
     );
   });
-  frames.push(snap(work, all.length, `Merge complete — ${all.length} elements. Two linear scans, O(n + m).`));
+  frames.push(snap(work, all.length, `Merge complete â€” ${all.length} elements. Two linear scans, O(n + m).`));
   return frames;
 }
 
@@ -300,13 +303,13 @@ function stepsMerge(values, size) {
 
 const INIT = [12, 5, 27, 9, 34];
 const OPS = [
-  ["insert", "Insert", "brand"],
-  ["delete", "Delete", "rose"],
-  ["search", "Search", "mint"],
-  ["traverse", "Traverse", "brand"],
-  ["stats", "Max / Min / Sum", "amber"],
-  ["sort", "Bubble Sort", "brand"],
-  ["merge", "Merge", "mint"],
+  ["insert", "Insert", "plus", "brand"],
+  ["delete", "Delete", "trash", "rose"],
+  ["search", "Search", "search", "mint"],
+  ["traverse", "Traverse", "eye", "brand"],
+  ["stats", "Max / Min / Sum", "chart", "amber"],
+  ["sort", "Bubble Sort", "sort", "brand"],
+  ["merge", "Merge", "merge", "mint"],
 ];
 
 export default function ArrayPage() {
@@ -374,7 +377,7 @@ export default function ArrayPage() {
       icon={<ArrayIcon />}
       title="Array"
       description={
-        "A fixed-size, contiguous block of memory (Lecture 3). Every element lives right next to the previous one, so access by index is instant — but inserting or deleting in the middle means shifting everything after it."
+        "A fixed-size, contiguous block of memory (Lecture 3). Every element lives right next to the previous one, so access by index is instant â€” but inserting or deleting in the middle means shifting everything after it."
       }
       chips={
         <>
@@ -384,30 +387,30 @@ export default function ArrayPage() {
           <span className="text-xs text-slate-500">insert / delete / search</span>
         </>
       }
-      codeTitle="Array operations — pseudocode (Lecture 3)"
+      codeTitle="Array operations â€” pseudocode (Lecture 3)"
       code={CODE}
       activeLine={frame?.codeLine ?? -1}
       notes={
         <>
           <NoteCard title="Static vs dynamic">
-            An array reserves all of its memory up front (<b>static</b>). When it is full, you cannot add more — try
+            An array reserves all of its memory up front (<b>static</b>). When it is full, you cannot add more â€” try
             inserting into a full array to see the error. Linked lists grow on demand (<b>dynamic</b>).
           </NoteCard>
           <NoteCard title="Memory layout">
-            Address of arr[i] = base + i × element size. That formula is what makes random access O(1).
+            Address of arr[i] = base + i أ— element size. That formula is what makes random access O(1).
           </NoteCard>
         </>
       }
     >
       {/* operations toolbar */}
       <div className="glass rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2">
-          {OPS.map(([id, label, tone]) => (
-            <OpButton key={id} active={op === id} tone={tone} onClick={() => setOp(id)}>
+        <OpGroup>
+          {OPS.map(([id, label, icon, tone]) => (
+            <OpButton key={id} groupId="array-ops" active={op === id} tone={tone} icon={icon} onClick={() => setOp(id)}>
               {label}
             </OpButton>
           ))}
-        </div>
+        </OpGroup>
         <div className="mt-4 flex flex-wrap items-end gap-4">
           {showValueInput && (
             <Field label="Value">
@@ -432,14 +435,9 @@ export default function ArrayPage() {
               </select>
             </Field>
           )}
-          <button
-            onClick={run}
-            className="rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(99,102,241,0.8)] transition hover:brightness-110 active:scale-95"
-          >
-            Run “{OPS.find((o) => o[0] === op)[1]}”
-          </button>
+          <RunButton onClick={run} label={`Run â€œ${OPS.find((o) => o[0] === op)[1]}â€‌`} />
           <span className="ml-auto font-mono text-xs text-slate-500">
-            size = {view.size} · capacity = {CAPACITY}
+            size = {view.size} آ· capacity = {CAPACITY}
           </span>
         </div>
       </div>
@@ -476,7 +474,7 @@ export default function ArrayPage() {
                             exit={{ opacity: 0 }}
                             className="rounded bg-brand-500 px-1.5 font-mono text-[10px] font-bold text-white"
                           >
-                            {ptr.probe === i ? "i" : ptr.compare === i ? "i,i+1" : ptr.swap === i ? "swap" : ptr.insertAt === i ? "new" : ptr.deleteAt === i ? "del" : ptr.mergeWrite === i ? "write" : "→"}
+                            {ptr.probe === i ? "i" : ptr.compare === i ? "i,i+1" : ptr.swap === i ? "swap" : ptr.insertAt === i ? "new" : ptr.deleteAt === i ? "del" : ptr.mergeWrite === i ? "write" : "â†’"}
                           </motion.span>
                         )}
                       </AnimatePresence>
@@ -506,12 +504,12 @@ export default function ArrayPage() {
                           : "border-slate-500/40 bg-ink-800/80 text-slate-100"
                       } ${aux.swapped === i ? "bg-flare-400/25" : ""}`}
                     >
-                      {empty ? "·" : cell.value}
+                      {empty ? "آ·" : cell.value}
                     </motion.div>
 
                     <span className="mt-1.5 font-mono text-[10px] text-slate-500">{i}</span>
                     <span className="font-mono text-[8.5px] text-slate-700">
-                      {empty ? "—" : "0x" + (BASE_ADDR + i * 4).toString(16).toUpperCase()}
+                      {empty ? "â€”" : "0x" + (BASE_ADDR + i * 4).toString(16).toUpperCase()}
                     </span>
                   </motion.div>
                 );
@@ -541,7 +539,7 @@ export default function ArrayPage() {
         </div>
       </div>
 
-      <Narration message={frame?.message} error={frame?.error} />
+      <Narration message={frame?.message} error={frame?.error} done={stepper.atEnd && !frame?.error} />
       <Controls stepper={stepper} />
     </PageShell>
   );
